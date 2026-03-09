@@ -1,0 +1,52 @@
+# config.yaml  —  KinetiFold-mRNA default hyperparameters
+
+model:
+  node_in_dim:     12       # 4 one-hot + 8 pos-enc; auto +1 if use_shape_input
+  edge_dim:        8
+  gnn_hidden:      128
+  gnn_layers:      4
+  rnn_hidden:      256
+  dropout:         0.2
+  cell:            gru      # 'gru' or 'lstm' (ablation)
+  use_shape_input: false
+
+training:
+  max_epochs:      100
+  batch_size:      32
+  lr:              1.0e-4
+  weight_decay:    1.0e-4
+  lambda1:         1.0
+  lambda2_phase3:  0.5      # SHAPE auxiliary loss weight (Phase 3 only)
+  pos_weight:      10.0     # BCE positive class weight
+  patience:        10       # early stopping patience
+  num_workers:     4
+  seed:            42
+
+curriculum:
+  phase1:
+    epochs:      [1,  30]
+    seq_len:     [50, 100]
+    freeze_rnn:  true
+    lambda2:     0.0
+  phase2:
+    epochs:      [31, 60]
+    seq_len:     [100, 250]
+    freeze_rnn:  false
+    lambda2:     0.0
+  phase3:
+    epochs:      [61, 100]
+    seq_len:     [250, 500]
+    freeze_rnn:  false
+    lambda2:     0.5
+
+data:
+  train_dir:     data/trajectories/train
+  val_dir:       data/trajectories/val
+  test_dir:      data/trajectories/test
+  bprna_path:    data/bpRNA_1m/bpRNA_1m.tsv
+  kinetic_trap_dir: data/kinetic_traps
+
+hardware:
+  device:        cuda          # 'cuda' or 'cpu'
+  n_gpus:        4             # for DDP
+  ckpt_dir:      checkpoints
